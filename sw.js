@@ -5,7 +5,7 @@
 //           Network-first for Firebase/API calls
 // ==========================================
 
-const CACHE_NAME = 'andres-calibrations-v5';
+const CACHE_NAME = 'andres-calibrations-v6';
 
 // All app files to cache for offline use
 const APP_SHELL = [

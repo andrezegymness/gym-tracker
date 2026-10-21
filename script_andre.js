@@ -1730,6 +1730,48 @@ const andreAccessories = {
   "Saturday":  [ {name:"RDL",sets:"4x6",weeks:[1,2,3,4,6],base:'Deadlift',basePct:0.55,focus:'Deadlift'},{name:"Hamstring Curls",sets:"5x10",weeks:[1,2,3,4,6],focus:'Deadlift'},{name:"Leg Press (High Feet)",sets:"4x12",weeks:[1,2,3,6],focus:'Deadlift'},{name:"GHR",sets:"3x3",weeks:[1,2,3,4,5,6],focus:'Deadlift'} ]
 };
 
+// Alt Progression — alternate Deadlift-only session plan, selectable from the
+// Deadlift rep-scheme dropdown. Independent of the app's Week 1-6 navigation;
+// driven instead by its own Phase + Week-in-phase sub-menu. Loads are computed
+// live as pct * current Deadlift 1RM, rounded to the nearest 5 lb (see the
+// isAltProgression branch in render()) — never hardcoded.
+const altProgressionData = {"option":"Alt Progression","phases":[{"name":"Phase 1 - 3s (Block A)","rpe":"Wk1 ~7.5, Wk2 ~8.5, Wk3 ~9","weeks":[{"week":1,"mon":[{"ex":"Deadlift (Top Set, cluster)","sets":1,"reps":3,"pct":87.7},{"ex":"Deadlift","sets":2,"reps":3,"pct":79.0}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":3,"pct":74.7}]},{"week":2,"mon":[{"ex":"Deadlift (Top Set, cluster)","sets":1,"reps":3,"pct":90.1},{"ex":"Deadlift","sets":2,"reps":3,"pct":80.9}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":3,"pct":76.5}]},{"week":3,"mon":[{"ex":"Deadlift (Top Set, cluster)","sets":1,"reps":3,"pct":92.0},{"ex":"Deadlift","sets":2,"reps":3,"pct":82.7}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":3,"pct":78.4}]}]},{"name":"Deload 1","weeks":[{"week":1,"mon":[{"ex":"Deadlift","sets":3,"reps":2,"pct":80.2}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":2,"pct":72.0},{"ex":"Pause Deadlift","sets":1,"reps":3,"pct":66.0}]}]},{"name":"Phase 2 - 3s (Block B)","rpe":"Wk1 ~7.5, Wk2 ~8.5, Wk3 ~9","weeks":[{"week":1,"mon":[{"ex":"Deadlift (Top Set, cluster)","sets":1,"reps":3,"pct":88.9},{"ex":"Deadlift","sets":2,"reps":3,"pct":80.2}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":3,"pct":75.3}]},{"week":2,"mon":[{"ex":"Deadlift (Top Set, cluster)","sets":1,"reps":3,"pct":91.4},{"ex":"Deadlift","sets":2,"reps":3,"pct":82.1}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":3,"pct":77.8}]},{"week":3,"mon":[{"ex":"Deadlift (Top Set, cluster)","sets":1,"reps":3,"pct":92.6},{"ex":"Deadlift","sets":2,"reps":3,"pct":83.3}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":3,"pct":79.0}]}]},{"name":"Deload 2","weeks":[{"week":1,"mon":[{"ex":"Deadlift","sets":3,"reps":2,"pct":80.2}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":2,"pct":72.0},{"ex":"Pause Deadlift","sets":1,"reps":3,"pct":66.0}]}]},{"name":"Phase 3 - 2s (Block A)","rpe":"Wk1 ~7.5, Wk2 ~8.5, Wk3 ~9","weeks":[{"week":1,"mon":[{"ex":"Deadlift (Top Set, cluster)","sets":1,"reps":2,"pct":92.0},{"ex":"Deadlift","sets":2,"reps":2,"pct":82.7}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":2,"pct":78.4}]},{"week":2,"mon":[{"ex":"Deadlift (Top Set, cluster)","sets":1,"reps":2,"pct":94.4},{"ex":"Deadlift","sets":2,"reps":2,"pct":85.2}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":2,"pct":80.2}]},{"week":3,"mon":[{"ex":"Deadlift (Top Set, cluster)","sets":1,"reps":2,"pct":96.3},{"ex":"Deadlift","sets":2,"reps":2,"pct":86.4}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":2,"pct":82.1}]}]},{"name":"Deload 3","weeks":[{"week":1,"mon":[{"ex":"Deadlift","sets":3,"reps":2,"pct":80.2}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":2,"pct":72.0},{"ex":"Pause Deadlift","sets":1,"reps":3,"pct":66.0}]}]},{"name":"Phase 4 - 2s (Block B)","rpe":"Wk1 ~7.5, Wk2 ~8.5, Wk3 ~9","weeks":[{"week":1,"mon":[{"ex":"Deadlift (Top Set, cluster)","sets":1,"reps":2,"pct":92.6},{"ex":"Deadlift","sets":2,"reps":2,"pct":83.3}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":2,"pct":79.0}]},{"week":2,"mon":[{"ex":"Deadlift (Top Set, cluster)","sets":1,"reps":2,"pct":95.1},{"ex":"Deadlift","sets":2,"reps":2,"pct":85.8}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":2,"pct":80.9}]},{"week":3,"mon":[{"ex":"Deadlift (Top Set, cluster)","sets":1,"reps":2,"pct":96.9},{"ex":"Deadlift","sets":2,"reps":2,"pct":87.0}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":2,"pct":82.1}]}]},{"name":"Deload 4","weeks":[{"week":1,"mon":[{"ex":"Deadlift","sets":3,"reps":2,"pct":80.2}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":2,"pct":72.0},{"ex":"Pause Deadlift","sets":1,"reps":3,"pct":66.0}]}]},{"name":"Peak - Singles","weeks":[{"week":1,"mon":[{"ex":"Deadlift (Single)","sets":1,"reps":1,"pct":95.1,"note":"RPE cap 8.5"},{"ex":"Deadlift","sets":2,"reps":2,"pct":85.2}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":2,"pct":76.5}]},{"week":2,"mon":[{"ex":"Deadlift (Single)","sets":1,"reps":1,"pct":96.9,"note":"RPE cap 9"},{"ex":"Deadlift","sets":1,"reps":2,"pct":87.0}],"sat":[{"ex":"Pause Deadlift","sets":2,"reps":2,"pct":76.5}]},{"week":3,"label":"Taper","mon":[{"ex":"Deadlift (Single)","sets":1,"reps":1,"pct":91.4,"note":"RPE cap 7, nothing else heavy"}],"sat":[{"ex":"Pause Deadlift (optional, light)","sets":2,"reps":2,"pct":66.0}]}]},{"name":"Test","weeks":[{"week":1,"mon":[{"ex":"Deadlift Max Attempt","sets":1,"reps":1,"pct":98.8,"note":"Take 815 instead if Peak Wk2 single was RPE 8.5 or less"}],"sat":[]}]}]};
+
+function altPhaseWeekRpe(phase, week) {
+    if(!phase.rpe) return null;
+    const m = phase.rpe.match(new RegExp(`Wk${week}\\s*(~?[0-9.]+)`));
+    return m ? `RPE ${m[1]}` : null;
+}
+
+function altSelectedSession() {
+    const phaseEl = document.getElementById('altPhaseInput');
+    const weekEl  = document.getElementById('altWeekInput');
+    const phaseIdx = parseInt((phaseEl||{value:'0'}).value) || 0;
+    const weekIdx  = parseInt((weekEl||{value:'0'}).value) || 0;
+    const phase = altProgressionData.phases[phaseIdx];
+    if(!phase) return null;
+    const wk = phase.weeks[weekIdx] || phase.weeks[0];
+    if(!wk) return null;
+    return { phase, wk };
+}
+
+function buildAltProgressionDayRows(day) {
+    const sel = altSelectedSession();
+    if(!sel) return [];
+    const { phase, wk } = sel;
+    const key = (day === 'Monday') ? 'mon' : 'sat';
+    const list = wk[key] || [];
+    return list.map((e, idx) => ({
+        name: e.ex,
+        sets: e.sets,
+        reps: e.reps,
+        type: 'Deadlift',
+        isAltProgression: true,
+        altPct: e.pct,
+        altNote: (key === 'mon') ? (e.note || (idx === 0 ? altPhaseWeekRpe(phase, wk.week) : null)) : (e.note || null)
+    }));
+}
+
 const accessoryData = {
     squat: [{name:"ATG Squats",notes:"Full depth"},{name:"Pause Squat",notes:"Position"}],
     bench: [{name:"Larsen Press",notes:"No legs"},{name:"Spoto Press",notes:"Pause off chest"}],
@@ -2101,6 +2143,23 @@ function render() {
         const exs = [...weekData[day]];
         const dayIdx = dayMap.indexOf(day);
 
+        // Alt Progression override — swaps out just the Deadlift-type rows on
+        // Monday/Saturday for the session picked in the Phase/Week sub-menu.
+        // Everything else on these days (Squat, OHP, Bench, accessories) is
+        // untouched, and this is fully independent of state.activeWeek.
+        if(day === 'Monday' || day === 'Saturday') {
+            const dlSelect = document.getElementById('dlRepInput');
+            if(dlSelect && dlSelect.value === 'alt') {
+                const altRows = buildAltProgressionDayRows(day);
+                const firstDlIdx = exs.findIndex(m => m.type === 'Deadlift');
+                for(let idx = exs.length - 1; idx >= 0; idx--) {
+                    if(exs[idx].type === 'Deadlift') exs.splice(idx, 1);
+                }
+                const insertAt = (firstDlIdx === -1) ? exs.length : Math.min(firstDlIdx, exs.length);
+                exs.splice(insertAt, 0, ...altRows);
+            }
+        }
+
         // Inject custom lifts — uses resolveSmartLift (single source)
         state.customLifts.forEach((c, originalIndex) => {
             if(c.dayIndex === dayIdx) {
@@ -2133,7 +2192,7 @@ function render() {
         {
             const dlNames = ["Deadlift", "Deadlift (Heavy)", "Pause Deadlift"];
             const dlIdx = [];
-            exs.forEach((m, idx) => { if (dlNames.includes(m.name)) dlIdx.push(idx); });
+            exs.forEach((m, idx) => { if (dlNames.includes(m.name) && !m.isAltProgression) dlIdx.push(idx); });
             if (dlIdx.length > 0) {
                 const dlRows = dlIdx.map(idx => exs[idx]);
                 dlRows.sort((a, b) => b.pct - a.pct);
@@ -2166,6 +2225,41 @@ function render() {
         exs.forEach((m, i) => {
             const uid = `Andre-${state.activeWeek}-${day}-${i}`;
             const max = state.maxes[m.type] || 0;
+
+            if(m.isAltProgression) {
+                // Alt Progression row: pure pct × current Deadlift 1RM, rounded to
+                // the nearest 5 lb. Deliberately bypasses dlReps rescaling, the
+                // overload-mode add-on, weight modifiers, and RPE auto-regulation —
+                // none of those apply to this plan; the numbers must match the
+                // verified spec exactly.
+                const setRepStr = `${m.sets} x ${m.reps}`;
+                const finalLoad = (max > 0) ? Math.round((max*(m.altPct/100))/5)*5 : 0;
+                const loadDisplay = finalLoad > 0
+                    ? `<span>${finalLoad} LBS</span> <span onclick="adjustWeight('${m.name}',${finalLoad})" style="cursor:pointer;font-size:12px;color:#aaa;margin-left:5px;">✎</span>`
+                    : `${m.altPct}%`;
+                const timerBtn = `<span onclick="startRestTimer(180)" title="3min rest" style="cursor:pointer;margin-left:4px;opacity:0.6;font-size:12px;">⏱</span>`;
+                const liftId = `andre_alt_${day}_${m.name.replace(/\W/g,'_')}`;
+                const rpePicker = buildRPEPicker(liftId);
+                const prBtn = (finalLoad > 0) ? `<span onclick="logPR('${m.name}',${finalLoad},${typeof m.reps==='number'?m.reps:1})" title="Log as PR" style="cursor:pointer;font-size:13px;margin-left:4px;opacity:0.7;">🏆</span>` : '';
+                const noteHtml = m.altNote ? `<div style="color:#ff9f0a;font-size:10px;margin-top:2px;">📋 ${m.altNote}</div>` : '';
+
+                html += `<tr class="row-${m.type} ${state.completed[uid]?'completed':''}" onclick="toggleComplete('${uid}')">
+                    <td>${m.name}<br>${rpePicker}${noteHtml}</td>
+                    <td>${setRepStr}</td>
+                    <td class="load-cell" onclick="event.stopPropagation();openPlateCalc('${finalLoad}')">${loadDisplay}${timerBtn}${prBtn}</td>
+                </tr>`;
+
+                window.workoutExport[day].main.push({
+                    name: m.name,
+                    type: m.type,
+                    setRep: setRepStr,
+                    load: finalLoad,
+                    pct: m.altPct/100,
+                    completed: !!state.completed[uid],
+                    rpe: getLoggedRPE(liftId)
+                });
+                return;
+            }
 
             let setRepStr = "";
             if(m.isCustom) {
@@ -2626,9 +2720,32 @@ function init() {
     });
 
     const dlRep = document.getElementById('dlRepInput');
+    const altMenu = document.getElementById('altProgressionMenu');
+    const altPhaseEl = document.getElementById('altPhaseInput');
+    const altWeekEl = document.getElementById('altWeekInput');
+
+    function updateAltMenuVisibility() {
+        if(altMenu) altMenu.style.display = (dlRep && dlRep.value === 'alt') ? 'grid' : 'none';
+    }
+
+    function populateAltWeekOptions(phaseIdx, selectedWeekIdx) {
+        if(!altWeekEl) return;
+        const phase = altProgressionData.phases[phaseIdx];
+        if(!phase) return;
+        altWeekEl.innerHTML = phase.weeks.map((wk, i) =>
+            `<option value="${i}">${wk.label || ('Week ' + wk.week)}</option>`
+        ).join('');
+        altWeekEl.value = (selectedWeekIdx !== null && selectedWeekIdx < phase.weeks.length) ? selectedWeekIdx : 0;
+    }
+
+    if(altPhaseEl) {
+        altPhaseEl.innerHTML = altProgressionData.phases.map((p, i) => `<option value="${i}">${p.name}</option>`).join('');
+    }
+
     if(dlRep) dlRep.addEventListener('change', () => {
         state.settings.dlReps = dlRep.value;
         localStorage.setItem('andreMapDlReps', dlRep.value);
+        updateAltMenuVisibility();
         saveToCloud();
         render();
     });
@@ -2639,6 +2756,18 @@ function init() {
         saveToCloud();
         render();
     });
+    if(altPhaseEl) altPhaseEl.addEventListener('change', () => {
+        populateAltWeekOptions(parseInt(altPhaseEl.value) || 0, 0);
+        localStorage.setItem('andreMapAltPhase', altPhaseEl.value);
+        localStorage.setItem('andreMapAltWeek', altWeekEl ? altWeekEl.value : '0');
+        saveToCloud();
+        render();
+    });
+    if(altWeekEl) altWeekEl.addEventListener('change', () => {
+        localStorage.setItem('andreMapAltWeek', altWeekEl.value);
+        saveToCloud();
+        render();
+    });
 
     // Restore last-used rep/overload selection (localStorage first for instant paint,
     // cloud value in loadFromCloud will only fill in if this device has no local value)
@@ -2646,6 +2775,12 @@ function init() {
     if(storedDlReps && dlRep) { dlRep.value = storedDlReps; state.settings.dlReps = storedDlReps; }
     const storedOverload = localStorage.getItem('andreMapOverloadPct');
     if(storedOverload && overload) { overload.value = storedOverload; state.settings.overloadPct = storedOverload; }
+    const storedAltPhase = localStorage.getItem('andreMapAltPhase');
+    const storedAltWeek = localStorage.getItem('andreMapAltWeek');
+    const initialAltPhase = storedAltPhase ? (parseInt(storedAltPhase) || 0) : 0;
+    if(altPhaseEl) altPhaseEl.value = initialAltPhase;
+    populateAltWeekOptions(initialAltPhase, storedAltWeek !== null ? (parseInt(storedAltWeek) || 0) : 0);
+    updateAltMenuVisibility();
 
     onAuthStateChanged(auth, user => {
         if(user) {
