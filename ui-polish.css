@@ -1,0 +1,340 @@
+/* =====================================================================
+   ui-polish.css — Andre's Calibrations
+   PRESENTATION-ONLY layer implementing 10 UI/UX rules.
+   It never touches data, storage, calculations or program logic.
+   To revert any page: delete its <link> to this file and its <script>
+   for ui-polish.js. Loaded AFTER style.css so it can refine it.
+   ===================================================================== */
+
+:root {
+  --ui-ease: cubic-bezier(.22, 1, .36, 1);          /* decelerate: fast start, soft landing */
+  --ui-ease-spring: cubic-bezier(.34, 1.56, .64, 1); /* tiny overshoot for confirmations */
+  --ui-t-fast: 140ms;
+  --ui-t-med: 220ms;
+  --ui-t-slow: 300ms;
+  --ui-hit: 48px;                                   /* minimum touch target (rule 8) */
+  --ui-ok: #30d158;
+  --ui-gold: #ffd60a;
+}
+
+/* =====================================================================
+   RULE 7 + 10 — FREQUENCY OF USE / DOHERTY THRESHOLD
+   Taps respond on the very first frame; repeated actions never wait.
+   ===================================================================== */
+
+/* No 300ms tap delay / double-tap-zoom on anything tappable, no grey flash. */
+a, button, summary, label, select, [onclick], .acc-toggle, .stat-box, .close-modal {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* style.css animates `transition: all` on every button/input. Narrow it to cheap,
+   compositor-friendly properties so nothing animates layout and presses stay snappy. */
+a, button, input, select, .day-container, .tool-card, .stat-box,
+.action-btn, .full-btn, .nav-btn, .dash-btn, .mobile-nav button, .warmup-btn,
+.close-modal, tr, .gate-btn, .acc-toggle {
+  transition-property: background-color, border-color, color, box-shadow, opacity, transform, filter;
+  transition-duration: var(--ui-t-fast);
+}
+
+/* Pressed state: applied by ui-polish.js on pointerdown (first frame) and also by :active.
+   Press-in is instant (0ms); release eases back. */
+.ui-pressed { transition-duration: 0ms !important; }
+button.ui-pressed, a.ui-pressed, summary.ui-pressed, .stat-box.ui-pressed, .acc-toggle.ui-pressed,
+.close-modal.ui-pressed, .gate-btn.ui-pressed, [role="menuitem"].ui-pressed {
+  transform: scale(.96) !important;
+  filter: brightness(.86);
+}
+tr.ui-pressed, td.ui-pressed { background-color: rgba(255,255,255,.10) !important; }
+span.ui-pressed { transform: scale(1.3); opacity: 1 !important; }
+[id^="rpe-badge-"] > span.ui-pressed { transform: scale(1.25); }
+
+/* Finger devices keep :hover "stuck" after a tap (scale 1.02 etc). Neutralise that. */
+@media (hover: none) {
+  .action-btn:hover, .full-btn:hover, .nav-btn:hover, .dash-btn:hover, .gate-btn:hover, .stat-box:hover {
+    transform: none; filter: none; box-shadow: none;
+  }
+}
+
+/* Loading skeleton — shown ONLY while the program container is genuinely empty,
+   and only if loading takes longer than 150ms (so fast loads never flash it). */
+#programContent:empty, #dashboardGrid:empty { position: relative; min-height: 280px; }
+#programContent:empty::before, #programContent:empty::after,
+#dashboardGrid:empty::before, #dashboardGrid:empty::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 120px; border-radius: 20px;
+  background: var(--surface, #1c1c1e); opacity: 0;
+  animation: ui-skel-in 200ms 150ms var(--ui-ease) forwards, ui-skel-pulse 1100ms 350ms ease-in-out infinite alternate;
+}
+#programContent:empty::before, #dashboardGrid:empty::before { top: 0; }
+#programContent:empty::after,  #dashboardGrid:empty::after  { top: 140px; animation-delay: 230ms, 430ms; }
+@keyframes ui-skel-in    { to { opacity: .55; } }
+@keyframes ui-skel-pulse { from { opacity: .35; } to { opacity: .7; } }
+
+/* Busy state for slow actions (sign-in etc.): spinner appears on the same frame as the tap. */
+button.ui-busy { position: relative; }
+button.ui-busy::after {
+  content: ''; display: inline-block; width: 14px; height: 14px; margin-left: 8px; vertical-align: -2px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: ui-spin 700ms linear infinite;
+}
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+
+/* Page-navigation progress bar (appears the moment you tap a link / open the plate loader). */
+.ui-nav-bar {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 10050; pointer-events: none;
+  background: var(--accent, #0a84ff); box-shadow: 0 0 8px var(--accent, #0a84ff);
+  animation: ui-nav-bar 4s var(--ui-ease) forwards;
+}
+@keyframes ui-nav-bar { to { width: 88%; } }
+
+/* =====================================================================
+   RULE 8 — FITTS'S LAW  (≥ 48px targets for the actions used mid-set)
+   Real size where the layout can absorb it; invisible "hit slop" where the
+   control is a small chip/icon so the picture doesn't change.
+   ===================================================================== */
+
+.action-btn, .full-btn, .nav-btn, .dash-btn, .mobile-nav button, .stat-box,
+.btn-next, .btn-back, .go-btn, .save-btn, .unit-btn, .tab, .rst, .shr, .intake-btn,
+#wuTog, #gcTog, .autoreg-opt {
+  min-height: var(--ui-hit);
+}
+.nav-btn { min-width: var(--ui-hit); }
+.mobile-nav .nav-btn, #prevWeekBtn, #nextWeekBtn { min-width: 72px; }
+.stat-box { display: flex; flex-direction: column; justify-content: center; }
+
+/* Inputs people type into mid-workout */
+.acc-input { min-height: var(--ui-hit); width: 76px; font-size: 1rem; }
+.control-panel input:not([type=checkbox]):not([type=radio]), .control-panel select,
+.modal-content input:not([type=checkbox]):not([type=radio]), .modal-content select,
+#wuTarget, #wuLift, #wuTopReps, #wuStyle { min-height: var(--ui-hit); }
+
+/* Invisible hit-slop: the box stays the same size, the tappable area grows. */
+.ui-slop, .back-link, #backBtn, .back-btn, a[href="index.html"], .tg, .close-modal, .day-header > span[onclick],
+td span[onclick], h3 > span[onclick], [id^="rpe-badge-"] > span[onclick], #updateBanner button, #timerMinBtn {
+  position: relative;
+}
+.back-link::after, #backBtn::after, .back-btn::after, a[href="index.html"]::after,
+.tg::after, .close-modal::after, .day-header > span[onclick]::after,
+#updateBanner button::after, #timerMinBtn::after {
+  content: ''; position: absolute; inset: -14px -10px;
+}
+.close-modal::after { inset: -10px; }
+.tg::after { inset: -10px -4px; }
+/* Tightly packed in-row icons (✎ ⏱ 🏆): the slop is deliberately small so a neighbour — above all 🏆,
+   which writes a PR entry — can never steal a tap, even when icons wrap to a second line. */
+.load-cell span[onclick]::after, td span[onclick]::after { content: ''; position: absolute; inset: -8px -3px; }
+/* Lone icons (📤 share) have nothing next to them, so they get the full 48px. */
+h3 > span[onclick]::after { content: ''; position: absolute; inset: -14px -10px; }
+
+/* RPE dots: 14px was too small to hit reliably between sets. 22px visible, 48px tall target. */
+[id^="rpe-badge-"] { gap: 8px !important; margin-top: 6px !important; }
+[id^="rpe-badge-"] > span[onclick] {
+  width: 22px !important; height: 22px !important;
+}
+[id^="rpe-badge-"] > span[onclick]::after { content: ''; position: absolute; inset: -13px -4px; }
+
+/* Accessories header row (taps open/close the panel) */
+.acc-toggle { min-height: var(--ui-hit); align-items: center; }
+
+/* Rest timer — the 90s / 3m / 5m presets are the most-tapped buttons mid-workout but were ~24px tall.
+   Made taller (not wider, so the bar still fits a phone). By default it floated over the header
+   buttons; until you drag it somewhere yourself (dragging adds an inline `left:`) it now starts just
+   under the header. Position stays draggable and is never saved, exactly as before. */
+#restTimerBtns button { min-height: 44px; min-width: 40px; font-size: 12px !important; }
+#timerMinBtn { min-width: 44px; min-height: 44px; }
+#restTimerBar { max-width: calc(100vw - 16px); box-sizing: border-box; }
+#restTimerBar:not([style*="left:"]) { top: 150px !important; }
+
+/* Base dashboard filters + barbell chips */
+.dash-group select, #dashMode, #dashReps, #overloadInput { min-height: var(--ui-hit); }
+.tg { min-height: 44px; }
+
+/* Header: bigger, wider buttons on phones (they are the primary targets near the thumb). */
+@media (max-width: 700px) {
+  .header-actions { flex: 1 1 100%; }
+  .header-actions > .action-btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
+}
+
+/* =====================================================================
+   RULE 9 — HICK'S LAW  (few choices up front, the rest tucked in "More")
+   ===================================================================== */
+
+/* Secondary header buttons stay in the DOM (the app inserts buttons by index!) but are
+   hidden once the "More" menu exists. The menu items proxy-click the originals. */
+.header-actions > .ui-secondary { display: none !important; }
+.header-actions > .ui-more-btn .chev { display: inline-block; margin-left: 4px; transition: transform var(--ui-t-med) var(--ui-ease); }
+.header-actions > .ui-more-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+.ui-tray {
+  position: absolute; top: calc(100% + 6px); right: 12px; z-index: 8100;
+  width: min(330px, calc(100vw - 24px)); padding: 10px;
+  display: none; grid-template-columns: 1fr 1fr; gap: 8px;
+  background: var(--surface, #1c1c1e); color: var(--text, #fff);
+  border: 1px solid var(--border, #38383a); border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.55);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  transform-origin: top right;
+}
+/* <header> is its own stacking context, so lift the whole header above the (z-index 8000) rest timer while the tray is open */
+header:has(.ui-tray.open) { z-index: 8100 !important; }
+.ui-tray.open { display: grid; animation: ui-pop 200ms var(--ui-ease) both; }
+.ui-tray-item {
+  min-height: var(--ui-hit); padding: 8px 10px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--surface2, #2c2c2e); color: inherit; font: inherit; font-weight: 600; font-size: .85rem;
+  display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2;
+}
+.ui-tray-item:only-child, .ui-tray-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Menu page: 3 programs up front, everything else under "More tools". */
+.gate-btn.ui-more-btn {
+  color: #98989d; cursor: pointer; font-family: inherit; font-size: 1.05rem;
+  -webkit-appearance: none; appearance: none; background: #1c1c1e;
+}
+.gate-btn.ui-more-btn::after { transition: transform var(--ui-t-med) var(--ui-ease); }
+.gate-btn.ui-more-btn[aria-expanded="true"]::after { transform: translateY(-50%) rotate(90deg); }
+.ui-more-group { display: none; }
+.ui-more-group.open { display: block; }
+.ui-more-group > .gate-btn { animation: none; opacity: 1; }
+
+/* =====================================================================
+   RULE 3 — CROSSFADE ICONS WITH BLUR   (state changes never hard-swap)
+   ===================================================================== */
+.ui-icon-in  { animation: ui-icon-in var(--ui-t-fast) var(--ui-ease) both; }
+.ui-icon-ghost {
+  position: fixed; z-index: 10040; pointer-events: none; display: flex; align-items: center; justify-content: center;
+  animation: ui-icon-out var(--ui-t-fast) var(--ui-ease) both;
+}
+@keyframes ui-icon-in  { from { opacity: 0; transform: scale(.6);  filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes ui-icon-out { from { opacity: 1; transform: none; filter: blur(0); } to { opacity: 0; transform: scale(1.5); filter: blur(4px); } }
+
+/* Accessory chevron now reflects state (▲ when open) instead of always showing ▼. */
+.acc-section:has(.acc-content.open) .acc-toggle > span:last-child { display: inline-block; transform: rotate(180deg); }
+
+/* =====================================================================
+   RULE 1 — PULSE TO CONFIRM SUCCESS   (a check that draws in, with a pulse)
+   Small + fast for frequent actions (set done), bigger for rare wins (PR, day done).
+   ===================================================================== */
+.ui-check { position: fixed; z-index: 10060; pointer-events: none; transform: translate(-50%, -50%); }
+.ui-check svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ui-check .disc { fill: var(--ui-ok); transform-origin: 50% 50%; animation: ui-disc 240ms var(--ui-ease-spring) both; }
+.ui-check .tick {
+  fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 26; stroke-dashoffset: 26; animation: ui-tick 180ms 60ms var(--ui-ease) forwards;
+}
+.ui-check .ring { fill: none; stroke: var(--ui-ok); stroke-width: 2; transform-origin: 50% 50%; opacity: 0; }
+.ui-check.big .ring { animation: ui-ring 520ms 40ms var(--ui-ease) both; }
+.ui-check.gold .disc { fill: var(--ui-gold); }
+.ui-check.gold .tick { stroke: #3a2f00; }
+.ui-check.gold .ring { stroke: var(--ui-gold); }
+.ui-check.out { animation: ui-check-out 180ms ease forwards; }
+@keyframes ui-disc  { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.14); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes ui-tick  { to { stroke-dashoffset: 0; } }
+@keyframes ui-ring  { from { transform: scale(.7); opacity: .8; } to { transform: scale(2.1); opacity: 0; } }
+@keyframes ui-check-out { to { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
+
+/* Day finished — rare moment, so it gets the bigger treatment */
+.ui-day-pulse { animation: ui-day-pulse 700ms var(--ui-ease) 1; }
+@keyframes ui-day-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(48,209,88,.55); }
+  100% { box-shadow: 0 0 0 18px rgba(48,209,88,0); }
+}
+
+/* Toasts: masked reveal + a small drawn check for "saved/logged/added" messages */
+#toast-container > div.ui-toast {
+  display: flex; align-items: center; gap: 10px;
+  animation: ui-toast-in var(--ui-t-med) var(--ui-ease) both;
+}
+.ui-toast-check { flex: 0 0 auto; width: 20px; height: 20px; }
+.ui-toast-check svg { width: 100%; height: 100%; overflow: visible; }
+.ui-toast-check circle { fill: rgba(255,255,255,.22); }
+.ui-toast-check path {
+  fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 26; stroke-dashoffset: 26; animation: ui-tick 220ms 90ms var(--ui-ease) forwards;
+}
+@keyframes ui-toast-in {
+  from { clip-path: inset(0 0 100% 0 round 8px); transform: translateY(10px) scale(.98); }
+  to   { clip-path: inset(0 0 0 0 round 8px);    transform: none; }
+}
+
+/* =====================================================================
+   RULE 5 — REVEAL WITH MASKS   (clipped reveals instead of plain fades)
+   RULE 2 — EXPAND THE SAME ELEMENT (the tapped control becomes the sheet)
+   ===================================================================== */
+@keyframes ui-mask-up {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(10px); }
+  to   { clip-path: inset(0 0 0 0);    transform: none; }
+}
+@keyframes ui-sheet-in {
+  from { clip-path: inset(28% 0 0 0 round 28px 28px 0 0); transform: translateY(26px); }
+  to   { clip-path: inset(0 0 0 0 round 28px 28px 0 0);   transform: none; }
+}
+@keyframes ui-pop {
+  from { clip-path: inset(0 0 100% 0 round 18px); transform: scale(.96); }
+  to   { clip-path: inset(0 0 0 0 round 18px);    transform: none; }
+}
+.ui-reveal { animation: ui-mask-up var(--ui-t-med) var(--ui-ease) both; animation-delay: calc(var(--ui-i, 0) * 38ms); }
+
+/* Menu page cards: mask reveal (replaces the old fade+slide), staggered.
+   opacity:1 is required: the old cardEnter animation was what made them visible. */
+.gatekeeper > .gate-btn { opacity: 1; animation: ui-mask-up 320ms var(--ui-ease) both; }
+.gatekeeper > .gate-btn:nth-child(3) { animation-delay: 40ms; }
+.gatekeeper > .gate-btn:nth-child(4) { animation-delay: 90ms; }
+.gatekeeper > .gate-btn:nth-child(5) { animation-delay: 140ms; }
+.gatekeeper > .gate-btn:nth-child(6) { animation-delay: 190ms; }
+
+/* Accessory panel: the old slide+fade replayed on EVERY re-render for every open panel.
+   Now it animates only when you actually open it (driven from ui-polish.js). */
+.acc-content { animation: none; }
+
+/* =====================================================================
+   RULE 6 — STAGE THE FOCUS   (everything behind an open sheet is dimmed + blurred)
+   ===================================================================== */
+.modal, .ui-overlay {
+  -webkit-backdrop-filter: blur(16px) saturate(.9); backdrop-filter: blur(16px) saturate(.9);
+  overscroll-behavior: contain;
+}
+.modal { background-color: rgba(0,0,0,.62); animation: ui-fade-in var(--ui-t-fast) linear both; }
+.ui-overlay { animation: ui-fade-in var(--ui-t-fast) linear both; }
+@keyframes ui-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.modal-content {
+  animation: ui-sheet-in var(--ui-t-med) var(--ui-ease) both;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  box-shadow: 0 -14px 60px rgba(0,0,0,.6);
+}
+
+/* =====================================================================
+   RULE 4 — RUBBER BAND PAST THE EDGE
+   iOS rubber-bands every scroller natively. This makes sure nothing blocks it and
+   that sheets and side-scrollers bounce on their own instead of dragging the page.
+   ===================================================================== */
+html { overscroll-behavior-y: auto; }
+.plate-visuals, .week-nav, .tools-layout { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.ui-overlay { -webkit-overflow-scrolling: touch; }
+
+/* =====================================================================
+   Cross-page navigation (RULE 2/5): a masked iris reveal instead of a flash.
+   Safari 18.2+/Chrome. Older browsers ignore this and navigate normally.
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) { animation: ui-vt-in 280ms var(--ui-ease) both; }
+}
+@keyframes ui-vt-in {
+  from { clip-path: inset(4% 3% round 24px); transform: scale(.985); }
+  to   { clip-path: inset(0 round 0);        transform: none; }
+}
+
+/* =====================================================================
+   ACCESSIBILITY — reduced motion: everything lands instantly, nothing moves.
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important; scroll-behavior: auto !important;
+  }
+  #programContent:empty::before, #programContent:empty::after,
+  #dashboardGrid:empty::before, #dashboardGrid:empty::after { animation: none; opacity: .5; }
+  .ui-nav-bar { animation: none; width: 60%; }
+  button.ui-busy::after { animation: none; }
+}
